@@ -13,7 +13,12 @@ npm run dev
 
 Then open [http://localhost:3000](http://localhost:3000).
 
-Copy `.env.example` to `.env.local` if the renderer runs somewhere other than the default.
+Copy `.env.example` to `.env.local` and fill it in:
+
+- `PEXELS_API_KEY` powers the photo and video library. Get a free key at [pexels.com/api](https://www.pexels.com/api/). Audio comes from [Openverse](https://openverse.org) and needs no key. Media you add from either keeps its credit in the inspector.
+- `NEXT_PUBLIC_RENDERER_URL` only needs changing if the renderer runs somewhere other than the default.
+
+Files you upload go to `public/uploads/` so the renderer can read them; the folder is git-ignored.
 
 ### Exporting to MP4
 
@@ -25,7 +30,7 @@ npm install
 npm start
 ```
 
-It listens on port 4000 and needs no FFmpeg install of its own. Media that only exists in the browser, such as uploaded files, cannot be exported until it is uploaded to the server.
+It listens on port 4000 and needs no FFmpeg install of its own.
 
 ## Licence
 

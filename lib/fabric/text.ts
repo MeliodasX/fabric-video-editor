@@ -10,7 +10,23 @@ export const addText = (canvas: Canvas, text = "Double-click to edit") => {
 };
 
 export type TextProps = Partial<
-  Pick<IText, "fontSize" | "fontWeight" | "fontStyle" | "underline" | "textAlign" | "fill" | "fontFamily" | "fontURL">
+  Pick<
+    IText,
+    | "fontSize"
+    | "fontWeight"
+    | "fontStyle"
+    | "underline"
+    | "linethrough"
+    | "textAlign"
+    | "lineHeight"
+    | "fill"
+    | "fontFamily"
+    | "fontURL"
+    | "shadow"
+    | "stroke"
+    | "strokeWidth"
+    | "paintFirst"
+  >
 >;
 
 export const updateActiveText = (canvas: Canvas, props: TextProps) => {

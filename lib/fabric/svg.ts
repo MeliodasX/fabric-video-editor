@@ -10,7 +10,7 @@ const addLoadedSVG = (canvas: Canvas, loadedSVG: LoadedSVG) => {
   if (elements.length === 0) return;
 
   const svg = util.groupSVGElements(elements, loadedSVG.options);
-  svg.set({ scaleX: 1, scaleY: 1, centeredScaling: true, fill: "#ff0055" });
+  svg.set({ scaleX: 1, scaleY: 1, centeredScaling: true });
   addToCanvas(canvas, svg);
 };
 

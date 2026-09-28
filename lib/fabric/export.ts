@@ -18,6 +18,8 @@ export const exportDocument = async (canvas: Canvas, onProgress: (fraction: numb
       height: canvas.height,
       fps: FPS,
     }),
+  }).catch(() => {
+    throw new Error(`No renderer at ${RENDERER_URL}. Start it with "npm start" inside the renderer folder.`);
   });
   if (!response.ok) throw new Error((await response.json()).error ?? response.statusText);
   const { id } = await response.json();

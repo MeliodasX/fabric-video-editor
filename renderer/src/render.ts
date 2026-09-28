@@ -7,6 +7,7 @@ import { clearFrames, registerFrames, RenderVideoClip } from "./clip.ts";
 import { audioArguments, collectAudio, SerializedObject } from "./audio.ts";
 import { extractFrames, ffmpeg, resolveMedia } from "./media.ts";
 import { buildTimeline, getLength, isVisibleAt } from "@/lib/fabric/motion";
+import { omit } from "@/lib/utils";
 
 export type RenderOptions = {
   width: number;
@@ -16,12 +17,12 @@ export type RenderOptions = {
   onProgress?: (fraction: number) => void;
 };
 
-type Document = { objects: Array<SerializedObject & { id: string }> };
+type Document = { objects: Array<SerializedObject & { id: string }>; width?: number; height?: number };
 
 export const renderDocument = async (document: Document, options: RenderOptions) => {
   const { width, height, fps, workDir, onProgress } = options;
   const visual = document.objects.filter((object) => object.type !== "AudioTrack");
-  const audio = collectAudio(document.objects);
+  const audio = await collectAudio(document.objects);
   const output = path.join(workDir, "output.mp4");
 
   await mkdir(workDir, { recursive: true });
@@ -35,7 +36,7 @@ export const renderDocument = async (document: Document, options: RenderOptions)
   }
 
   const canvas = new StaticCanvas(undefined, { width, height });
-  await canvas.loadFromJSON({ ...document, objects: visual });
+  await canvas.loadFromJSON({ ...omit(document, "width", "height"), objects: visual });
   canvas.backgroundColor ||= "#ffffff";
 
   const objects = canvas.getObjects();
@@ -82,21 +83,25 @@ export const renderDocument = async (document: Document, options: RenderOptions)
   );
 
   let stderr = "";
+  let closed = false;
   encoder.stderr.on("data", (chunk) => (stderr += chunk));
+  encoder.stdin.on("error", () => (closed = true));
   const finished = new Promise<void>((resolve, reject) => {
     encoder.on("error", reject);
-    encoder.on("close", (code) =>
-      code === 0 ? resolve() : reject(new Error(stderr.split("\n").slice(-8).join("\n"))),
-    );
+    encoder.on("close", (code) => {
+      closed = true;
+      if (code === 0) resolve();
+      else reject(new Error(`ffmpeg exited with ${code}:\n${stderr.trim().split("\n").slice(-6).join("\n")}`));
+    });
   });
 
   const write = (buffer: Buffer) =>
     new Promise<void>((resolve) => {
-      if (encoder.stdin.write(buffer)) resolve();
+      if (closed || encoder.stdin.write(buffer)) resolve();
       else encoder.stdin.once("drain", resolve);
     });
 
-  for (let frame = 0; frame < total; frame += 1) {
+  for (let frame = 0; frame < total && !closed; frame += 1) {
     const time = frame / fps;
 
     for (const object of objects) object.visible = isVisibleAt(object, time, length);

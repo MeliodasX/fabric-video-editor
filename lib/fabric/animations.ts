@@ -7,7 +7,7 @@ export type { Animation } from "@/lib/fabric/types";
 
 export const DEFAULT_ANIMATION_DURATION = 1;
 
-type Base = Pick<FabricObject, "left" | "top" | "scaleX" | "scaleY" | "opacity" | "clipPath">;
+type Base = Pick<FabricObject, "left" | "top" | "scaleX" | "scaleY" | "angle" | "opacity" | "clipPath">;
 
 export const createAnimations = (canvas: Canvas) => {
   let timeline = gsap.timeline({ paused: true });
@@ -22,6 +22,7 @@ export const createAnimations = (canvas: Canvas) => {
         top: object.top,
         scaleX: object.scaleX,
         scaleY: object.scaleY,
+        angle: object.angle,
         opacity: object.opacity,
         clipPath: object.clipPath,
       });

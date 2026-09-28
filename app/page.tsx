@@ -2,10 +2,10 @@
 
 import dynamic from "next/dynamic";
 
-const FabricVideoEditor = dynamic(() => import("@/components/fabric-video-editor"), {
+const Editor = dynamic(() => import("@/components/editor/editor"), {
   ssr: false,
 });
 
 export default function Home() {
-  return <FabricVideoEditor />;
+  return <Editor />;
 }

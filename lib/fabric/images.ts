@@ -10,8 +10,9 @@ export const prepareImage = (image: FabricImage) => {
   image.once("mousedblclick", enterCropMode);
 };
 
-export const addImageFromURL = async (canvas: Canvas, url: string) => {
+export const addImageFromURL = async (canvas: Canvas, url: string, credit?: string) => {
   const image = await FabricImage.fromURL(url, { crossOrigin: "anonymous" });
+  image.set({ credit });
   fitToCanvas(image, canvas);
   prepareImage(image);
   return addToCanvas(canvas, image);

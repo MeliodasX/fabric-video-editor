@@ -42,24 +42,44 @@ const preset = (label: string, hidden: Hidden, easeIn: string, easeOut: string):
 });
 
 const offscreen =
-  (direction: "left" | "right" | "up" | "down"): Hidden =>
-  (object, frame): Vars => {
+  (dx: -1 | 0 | 1, dy: -1 | 0 | 1): Hidden =>
+  (object, frame) => {
     const { width, height } = object.getBoundingRect();
-    switch (direction) {
-      case "left":
-        return { left: -width / 2 };
-      case "right":
-        return { left: frame.width + width / 2 };
-      case "up":
-        return { top: -height / 2 };
-      case "down":
-        return { top: frame.height + height / 2 };
-    }
+    const vars: Vars = {};
+    if (dx) vars.left = dx < 0 ? -width / 2 : frame.width + width / 2;
+    if (dy) vars.top = dy < 0 ? -height / 2 : frame.height + height / 2;
+    return vars;
   };
 
 const tiny: Hidden = () => ({ scaleX: 0.01, scaleY: 0.01 });
 
-const wipe = (label: string, axis: "x" | "y"): Effect => {
+const spun: Hidden = (object) => ({ angle: object.angle - 360, scaleX: 0.01, scaleY: 0.01 });
+
+const slide = (label: string, dx: -1 | 0 | 1, dy: -1 | 0 | 1) =>
+  preset(label, offscreen(dx, dy), "power2.out", "power2.in");
+
+const repeat = (label: string, to: gsap.TweenVars): Effect => {
+  const attach = (timeline: gsap.core.Timeline, object: FabricObject, at: number, duration: number) => {
+    const vars = {
+      ...to,
+      duration: duration / 4,
+      repeat: 3,
+      yoyo: true,
+      ease: "sine.inOut",
+      immediateRender: false,
+      onUpdate: () => object.setCoords(),
+    };
+    timeline.to(object, vars, at);
+  };
+
+  return {
+    label,
+    in: (timeline, object, _frame, at, duration) => attach(timeline, object, at, duration),
+    out: (timeline, object, _frame, at, duration) => attach(timeline, object, at, duration),
+  };
+};
+
+const wipe = (label: string, axis: "x" | "y", fromEnd = false): Effect => {
   const attach = (
     timeline: gsap.core.Timeline,
     object: FabricObject,
@@ -80,7 +100,9 @@ const wipe = (label: string, axis: "x" | "y"): Effect => {
       const bounds = object.getBoundingRect();
       const width = axis === "x" ? bounds.width * p : bounds.width;
       const height = axis === "y" ? bounds.height * p : bounds.height;
-      clip.set({ left: bounds.left + width / 2, top: bounds.top + height / 2, width, height });
+      const left = fromEnd && axis === "x" ? bounds.left + bounds.width - width / 2 : bounds.left + width / 2;
+      const top = fromEnd && axis === "y" ? bounds.top + bounds.height - height / 2 : bounds.top + height / 2;
+      clip.set({ left, top, width, height });
       object.clipPath = clip;
       object.dirty = true;
     };
@@ -98,12 +120,21 @@ const wipe = (label: string, axis: "x" | "y"): Effect => {
 
 export const EFFECTS: Record<string, Effect> = {
   fade: preset("Fade", () => ({ opacity: 0 }), "none", "none"),
-  slideLeft: preset("Slide from left", offscreen("left"), "power2.out", "power2.in"),
-  slideRight: preset("Slide from right", offscreen("right"), "power2.out", "power2.in"),
-  slideUp: preset("Slide from top", offscreen("up"), "power2.out", "power2.in"),
-  slideDown: preset("Slide from bottom", offscreen("down"), "power2.out", "power2.in"),
+  slideLeft: slide("Slide from left", -1, 0),
+  slideRight: slide("Slide from right", 1, 0),
+  slideUp: slide("Slide from top", 0, -1),
+  slideDown: slide("Slide from bottom", 0, 1),
+  slideUpLeft: slide("Slide from top left", -1, -1),
+  slideUpRight: slide("Slide from top right", 1, -1),
+  slideDownLeft: slide("Slide from bottom left", -1, 1),
+  slideDownRight: slide("Slide from bottom right", 1, 1),
   scale: preset("Scale", tiny, "power2.out", "power2.in"),
   pop: preset("Pop", tiny, "back.out(1.7)", "back.in(1.7)"),
-  wipeAcross: wipe("Wipe across", "x"),
-  wipeDown: wipe("Wipe down", "y"),
+  spin: preset("Spin", spun, "power2.out", "power2.in"),
+  pulse: repeat("Pulse", { opacity: 0.3 }),
+  grow: repeat("Grow", { scaleX: "*=1.2", scaleY: "*=1.2" }),
+  wipeAcross: wipe("Wipe from left", "x"),
+  wipeBack: wipe("Wipe from right", "x", true),
+  wipeDown: wipe("Wipe from top", "y"),
+  wipeUp: wipe("Wipe from bottom", "y", true),
 };

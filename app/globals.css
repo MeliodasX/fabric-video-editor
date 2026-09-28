@@ -1,1 +1,81 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #e9e7e2;
+  --color-ink-muted: #8d919a;
+  --color-ink-faint: #5d6169;
+  --color-stage: #131518;
+  --color-panel: #1b1d22;
+  --color-raised: #272a31;
+  --color-line: #33373f;
+  --color-accent: #e8c547;
+  --color-accent-ink: #1b1d22;
+  --color-danger: #f0776b;
+  --color-track-video: #4f9fd8;
+  --color-track-audio: #9b7fe0;
+  --color-track-text: #4fbf8a;
+  --color-track-image: #e0a44a;
+  --color-track-shape: #8d919a;
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+  color-scheme: dark;
+  background: var(--color-stage);
+  color: var(--color-ink);
+  font-feature-settings: "tnum";
+}
+
+body {
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+input[type="range"] {
+  accent-color: var(--color-accent);
+}
+
+input[type="color"] {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.canvas-container {
+  margin: 0 auto;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+
+:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-ink) 15%, transparent);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-ink) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

@@ -16,7 +16,11 @@ export const loadAudioBuffer = (src: string) => {
   return pending;
 };
 
-type AudioTrackOptions = Partial<typeof AudioTrack.ownDefaults> & { start?: number; duration?: number };
+type AudioTrackOptions = Partial<typeof AudioTrack.ownDefaults> & {
+  start?: number;
+  duration?: number;
+  credit?: string;
+};
 
 export class AudioTrack extends FabricObject {
   static type = "AudioTrack";
@@ -71,9 +75,9 @@ export class AudioTrack extends FabricObject {
 
 classRegistry.setClass(AudioTrack);
 
-export const addAudioTrack = async (canvas: Canvas, src: string) => {
+export const addAudioTrack = async (canvas: Canvas, src: string, credit?: string) => {
   const buffer = await loadAudioBuffer(src);
-  const track = new AudioTrack({ src, mediaDuration: buffer.duration, duration: buffer.duration });
+  const track = new AudioTrack({ src, mediaDuration: buffer.duration, duration: buffer.duration, credit });
   return addToCanvas(canvas, track, 0);
 };
 

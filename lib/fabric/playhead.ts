@@ -10,7 +10,12 @@ import { clamp } from "@/lib/utils";
 
 const DRIFT_TOLERANCE = 0.1;
 
-export const createPlayhead = (canvas: Canvas, onChange?: () => void) => {
+type Listener = () => void;
+
+export const createPlayhead = (canvas: Canvas) => {
+  const listeners = new Set<Listener>();
+  const onChange = () => listeners.forEach((listener) => listener());
+
   let time = 0;
   let playing = false;
   let frame = 0;
@@ -48,7 +53,7 @@ export const createPlayhead = (canvas: Canvas, onChange?: () => void) => {
 
   const update = () => {
     apply();
-    onChange?.();
+    onChange();
   };
 
   const onDocumentChange = () => {
@@ -121,6 +126,12 @@ export const createPlayhead = (canvas: Canvas, onChange?: () => void) => {
     },
     get frameClockDrift() {
       return playing ? time - frameClock : 0;
+    },
+    subscribe: (listener: Listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
     play,
     pause,

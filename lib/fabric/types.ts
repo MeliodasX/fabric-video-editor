@@ -11,6 +11,8 @@ declare module "fabric" {
     entrance?: Animation;
     exit?: Animation;
     fontURL?: string;
+    credit?: string;
+    locked?: boolean;
   }
 
   interface SerializedObjectProps {
@@ -20,5 +22,7 @@ declare module "fabric" {
     entrance?: Animation;
     exit?: Animation;
     fontURL?: string;
+    credit?: string;
+    locked?: boolean;
   }
 }

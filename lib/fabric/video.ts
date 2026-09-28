@@ -63,9 +63,9 @@ export class VideoClip extends FabricImage {
 
 classRegistry.setClass(VideoClip);
 
-export const addVideoClip = async (canvas: Canvas, src: string) => {
+export const addVideoClip = async (canvas: Canvas, src: string, credit?: string) => {
   const element = await loadVideoElement(src);
-  const clip = new VideoClip(element, { duration: element.duration });
+  const clip = new VideoClip(element, { duration: element.duration, credit });
   fitToCanvas(clip, canvas);
   prepareImage(clip);
   return addToCanvas(canvas, clip);

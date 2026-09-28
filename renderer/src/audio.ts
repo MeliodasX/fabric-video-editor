@@ -1,4 +1,4 @@
-import { resolveMedia } from "./media.ts";
+import { hasAudioStream, resolveMedia } from "./media.ts";
 import { FADE_CURVE } from "@/lib/fabric/fade";
 
 export type AudioSource = {
@@ -23,8 +23,8 @@ export type SerializedObject = Record<string, unknown> & {
   muted?: boolean;
 };
 
-export const collectAudio = (objects: SerializedObject[]): AudioSource[] =>
-  objects
+export const collectAudio = async (objects: SerializedObject[]): Promise<AudioSource[]> => {
+  const candidates = objects
     .filter((object) => (object.type === "AudioTrack" || object.type === "VideoClip") && object.src && !object.muted)
     .map((object) => ({
       file: resolveMedia(object.src as string),
@@ -34,7 +34,12 @@ export const collectAudio = (objects: SerializedObject[]): AudioSource[] =>
       volume: object.volume ?? 1,
       fadeIn: object.fadeIn ?? 0,
       fadeOut: object.fadeOut ?? 0,
+      isVideo: object.type === "VideoClip",
     }));
+
+  const audible = await Promise.all(candidates.map((source) => (source.isVideo ? hasAudioStream(source.file) : true)));
+  return candidates.filter((_, index) => audible[index]);
+};
 
 export const audioArguments = (sources: AudioSource[], firstInput: number) => {
   const inputs = sources.flatMap((source) => [

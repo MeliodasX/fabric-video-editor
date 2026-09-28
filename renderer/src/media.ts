@@ -43,3 +43,12 @@ export const extractFrames = async (file: string, trimStart: number, duration: n
   const files = await readdir(dir);
   return files.length;
 };
+
+export const hasAudioStream = (file: string) =>
+  new Promise<boolean>((resolve) => {
+    const child = spawn(ffmpeg, ["-v", "error", "-t", "0.1", "-i", file, "-map", "0:a", "-f", "null", "-"], {
+      stdio: ["ignore", "ignore", "ignore"],
+    });
+    child.on("error", () => resolve(false));
+    child.on("close", (code) => resolve(code === 0));
+  });
